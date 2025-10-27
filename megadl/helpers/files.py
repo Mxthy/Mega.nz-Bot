@@ -84,7 +84,10 @@ async def send_as_guessed(client, file, chat_id, mid, **kwargs):
                 run_on_shell,
                 f"ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 '{file}'",
             )
-            vid_dur = int(float(_sh))
+            try:
+                vid_dur = int(float(_sh.strip())) if _sh and _sh.strip() else 0
+            except (ValueError, AttributeError):
+                vid_dur = 0
             # Generate thumbnail for the video
             _tmpth = f"{client.tmp_loc}/thumbnails"
             _thumb = f"{_tmpth}/{{chat_id}}_{mid}.png"

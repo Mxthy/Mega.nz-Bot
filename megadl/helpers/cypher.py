@@ -86,15 +86,17 @@ class MeganzClient(Client):
 
         print("> Updating privacy settings")
         _auths = os.getenv("AUTH_USERS")
-        self.auth_users = (
-            set()
-            if not isinstance(_auths, (list, str))
-            else set(map(int, os.getenv("AUTH_USERS").split()))
-            if not _auths.startswith("*")
-            else {"*"}
-            if len(_auths) < 2
-            else set(map(int, _auths.split("|")[1].split())).union({"*"})
-        )
+        if not _auths:
+            self.auth_users = set()
+        elif _auths == "*":
+            self.auth_users = {"*"}
+        elif _auths.startswith("*|"):
+            # Format: *|user1 user2 user3
+            user_ids = _auths.split("|", 1)[1].split()
+            self.auth_users = set(map(int, user_ids)).union({"*"})
+        else:
+            # Format: user1 user2 user3
+            self.auth_users = set(map(int, _auths.split()))
         log_chat = os.getenv("LOG_CHAT")
         self.log_chat = int(log_chat) if log_chat and log_chat != "-1001234567890" else None
         self.use_logs = {"dl_from", "up_to"}
@@ -139,8 +141,8 @@ class MeganzClient(Client):
                         self.log_chat,
                         f"**#UPDATE** \n\n**Version:** `{self.version}` \n**Date:** `{remote_updates['date']}` \n**Changes:** `{remote_updates['message']}`",
                     )
-        except:
-            logging.warning("Auto-update failed!")
+        except Exception as e:
+            logging.warning(f"Auto-update failed: {e}")
 
         # other stuff
         print("> Setting up additional functions")
@@ -194,7 +196,7 @@ class MeganzClient(Client):
                             True,
                         )
 
-                if "*" in self.auth_users:
+                if "*" in self.auth_users or not self.auth_users:
                     can_use = True
                 else:
                     can_use = uid in self.auth_users
@@ -293,7 +295,7 @@ class MeganzClient(Client):
                     self.mega_running.pop(user_id)
                 if user_id in self.ddl_running:
                     self.ddl_running.pop(user_id)
-        except:
+        except Exception:
             pass
 
     async def send_files(self, files: list[str], chat_id: int, msg_id: int, **kwargs):

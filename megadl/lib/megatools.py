@@ -126,11 +126,6 @@ class MegaTools:
             - to_path (optional): string - Custom path to where the files need to be uploaded
         """
         cmd = ""
-        # check if the file is already present
-        
-
-
-        
         # For files
         if os.path.isfile(path):
             cmd = f'megaput {self.config} --no-ask-password --path "/Root/{to_path}/" "{path}"'
@@ -352,6 +347,7 @@ class MegaTools:
 
         await run.wait()
 
+    @staticmethod
     async def __terminate_sub(run):
         run.terminate()
         await run.wait()
