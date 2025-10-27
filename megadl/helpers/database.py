@@ -73,7 +73,7 @@ class CypherDB:
         if not docu:
             return None
         if use_acc:
-            return docu if not "" in {docu["email"], docu["password"]} else None
+            return docu if docu.get("email") and docu.get("password") and docu["email"] != "" and docu["password"] != "" else None
         else:
             return docu
 
@@ -106,7 +106,7 @@ class CypherDB:
         await self.mongoc.delete_async(self.coll_users, {"_id": user_id})
 
     async def how_many(self):
-        return (user["user_id"] async for user in self.coll_users.find({}))
+        return (user["_id"] async for user in self.coll_users.find({}))
 
     # <<<<<<<<<< Proxy functions >>>>>>>>>> #
     async def update_proxy(self, user_id: int, proxy: str):

@@ -51,6 +51,8 @@ async def dl_from_cb(client: CypherClient, query: CallbackQuery):
     qcid = query.message.chat.id
     qusr = query.from_user.id
     dtmp = client.glob_tmp.get(qusr)
+    if not dtmp or len(dtmp) < 2:
+        return await query.edit_message_text("`No data found. Please try again.`")
     url = dtmp[0]
     dlid = dtmp[1]
 

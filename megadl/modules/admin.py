@@ -12,13 +12,13 @@ from megadl import CypherClient
 @CypherClient.on_message(filters.command("info"))
 @CypherClient.run_checks
 async def admin_user_info(client: CypherClient, msg: Message):
-    if client.auth_users == "*" or msg.from_user.id not in client.auth_users:
+    if "*" not in client.auth_users and msg.from_user.id not in client.auth_users:
         return await msg.reply("Getting user info can only be done by admins!")
 
     buid = None
     try:
         buid = int(msg.text.split(None, 1)[1])
-    except:
+    except (IndexError, ValueError, AttributeError):
         pass
     if not buid or not isinstance(buid, int):
         return await msg.reply("Provide a user id to get info \n\nEx: `/info 12345`")
@@ -67,7 +67,7 @@ async def admin_ban_user(client: CypherClient, msg: Message):
         _splt = msg.text.split(None, 2)
         buid = int(_splt[1])
         reason = _splt[2] if len(_splt) >= 3 else "No reason given"
-    except:
+    except (IndexError, ValueError, AttributeError):
         return await msg.reply("Provide a user id to ban \n\nEx: `/ban 12345 spamming`")
 
     if buid in client.auth_users:
@@ -85,7 +85,7 @@ async def admin_unban_user(client: CypherClient, msg: Message):
     buid = None
     try:
         buid = int(msg.text.split(None, 1)[1])
-    except:
+    except (IndexError, ValueError, AttributeError):
         pass
     if not buid or not isinstance(buid, int):
         return await msg.reply("Provide a user id to unban \n\nEx: `/unban 12345`")

@@ -19,7 +19,11 @@ from megadl.lib.megatools import Regexes, MegaTools
 @CypherClient.on_callback_query(filters.regex(r"info_mg?.+"))
 @CypherClient.run_checks
 async def info_from_cb(client: CypherClient, query: CallbackQuery):
-    url = client.glob_tmp.get(query.from_user.id)[0]
+    user_data = client.glob_tmp.get(query.from_user.id)
+    if not user_data or len(user_data) < 1:
+        return await query.edit_message_text("`No data found. Please try again.`")
+    
+    url = user_data[0]
     await query.edit_message_text("`Getting info ℹ️...`")
     retrieved = await MegaTools.get_info(url)
 
@@ -92,7 +96,7 @@ async def set_user_proxy(client: CypherClient, msg: Message):
     prxy = None
     try:
         prxy = msg.text.split(None, 1)[1]
-    except:
+    except (IndexError, AttributeError):
         pass
     if not prxy or not Regexes.proxy_regex.match(prxy):
         return await msg.reply(
